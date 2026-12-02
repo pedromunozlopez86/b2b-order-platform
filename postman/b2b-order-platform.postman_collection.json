@@ -1,0 +1,559 @@
+{
+  "info": {
+    "_postman_id": "e3d97f68-9e6d-59e0-bda1-033a56f11ffd",
+    "name": "b2b-order-platform",
+    "description": "APIs HTTP de la plataforma (contratos en contracts/openapi). order-processor no expone API de negocio: su entrada es Kafka (scripts/publish-event.sh); aquí solo se verifica su actuator.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.variables.set('correlationId', 'postman-' + pm.variables.replaceIn('{{$guid}}'));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "products-api (Go)",
+      "item": [
+        {
+          "name": "health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('UP', () => pm.expect(pm.response.json().status).to.eql('UP'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-Id",
+                "value": "{{correlationId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{productsBaseUrl}}/health",
+              "host": [
+                "{{productsBaseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "producto activo (PRD-001 MX)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test('campos del contrato', () => pm.expect(p).to.include({productId:'PRD-001', status:'ACTIVE', taxCategory:'STANDARD'}));",
+                  "pm.test('propaga X-Correlation-Id', () => pm.expect(pm.response.headers.get('X-Correlation-Id')).to.eql(pm.variables.get('correlationId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-Id",
+                "value": "{{correlationId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{productsBaseUrl}}/products/PRD-001?market=MX",
+              "host": [
+                "{{productsBaseUrl}}"
+              ],
+              "path": [
+                "products",
+                "PRD-001"
+              ],
+              "query": [
+                {
+                  "key": "market",
+                  "value": "MX"
+                }
+              ]
+            },
+            "description": "Producto del ejemplo del enunciado."
+          }
+        },
+        {
+          "name": "producto descontinuado en MX (PRD-006)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('DISCONTINUED (200: el rechazo lo decide order-processor)', () => pm.expect(pm.response.json().status).to.eql('DISCONTINUED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-Id",
+                "value": "{{correlationId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{productsBaseUrl}}/products/PRD-006?market=MX",
+              "host": [
+                "{{productsBaseUrl}}"
+              ],
+              "path": [
+                "products",
+                "PRD-006"
+              ],
+              "query": [
+                {
+                  "key": "market",
+                  "value": "MX"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "producto inexistente → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "const b = pm.response.json();",
+                  "pm.test('contrato de error común', () => {",
+                  "  ['code','message','status','path','traceId','timestamp'].forEach(k => pm.expect(b, k).to.have.property(k));",
+                  "  pm.expect(b.status).to.eql(pm.response.code);",
+                  "});",
+                  "pm.test('PRODUCT_NOT_FOUND', () => pm.expect(b.code).to.eql('PRODUCT_NOT_FOUND'));",
+                  "pm.test('propaga X-Correlation-Id', () => pm.expect(pm.response.headers.get('X-Correlation-Id')).to.eql(pm.variables.get('correlationId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-Id",
+                "value": "{{correlationId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{productsBaseUrl}}/products/PRD-999?market=MX",
+              "host": [
+                "{{productsBaseUrl}}"
+              ],
+              "path": [
+                "products",
+                "PRD-999"
+              ],
+              "query": [
+                {
+                  "key": "market",
+                  "value": "MX"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "market inválido → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "const b = pm.response.json();",
+                  "pm.test('contrato de error común', () => {",
+                  "  ['code','message','status','path','traceId','timestamp'].forEach(k => pm.expect(b, k).to.have.property(k));",
+                  "  pm.expect(b.status).to.eql(pm.response.code);",
+                  "});",
+                  "pm.test('VALIDATION_ERROR', () => pm.expect(b.code).to.eql('VALIDATION_ERROR'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-Id",
+                "value": "{{correlationId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{productsBaseUrl}}/products/PRD-001?market=XX",
+              "host": [
+                "{{productsBaseUrl}}"
+              ],
+              "path": [
+                "products",
+                "PRD-001"
+              ],
+              "query": [
+                {
+                  "key": "market",
+                  "value": "XX"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "simulación 503 (header)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 503', () => pm.response.to.have.status(503));",
+                  "const b = pm.response.json();",
+                  "pm.test('contrato de error común', () => {",
+                  "  ['code','message','status','path','traceId','timestamp'].forEach(k => pm.expect(b, k).to.have.property(k));",
+                  "  pm.expect(b.status).to.eql(pm.response.code);",
+                  "});",
+                  "pm.test('SERVICE_UNAVAILABLE', () => pm.expect(b.code).to.eql('SERVICE_UNAVAILABLE'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-Id",
+                "value": "{{correlationId}}"
+              },
+              {
+                "key": "X-Simulate-Error",
+                "value": "503"
+              }
+            ],
+            "url": {
+              "raw": "{{productsBaseUrl}}/products/PRD-001?market=MX",
+              "host": [
+                "{{productsBaseUrl}}"
+              ],
+              "path": [
+                "products",
+                "PRD-001"
+              ],
+              "query": [
+                {
+                  "key": "market",
+                  "value": "MX"
+                }
+              ]
+            },
+            "description": "Requiere FAILURE_SIMULATION_ENABLED=true (activo en docker-compose)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "clients-api (NestJS)",
+      "item": [
+        {
+          "name": "health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('UP', () => pm.expect(pm.response.json().status).to.eql('UP'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-Id",
+                "value": "{{correlationId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{clientsBaseUrl}}/health",
+              "host": [
+                "{{clientsBaseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "cliente activo (CLI-99821)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('campos del contrato', () => pm.expect(pm.response.json()).to.include({clientId:'CLI-99821', status:'ACTIVE', segment:'WHOLESALE', taxRegime:'GENERAL', market:'MX'}));",
+                  "pm.test('propaga X-Correlation-Id', () => pm.expect(pm.response.headers.get('X-Correlation-Id')).to.eql(pm.variables.get('correlationId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-Id",
+                "value": "{{correlationId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{clientsBaseUrl}}/clients/CLI-99821",
+              "host": [
+                "{{clientsBaseUrl}}"
+              ],
+              "path": [
+                "clients",
+                "CLI-99821"
+              ]
+            },
+            "description": "Cliente del ejemplo del enunciado."
+          }
+        },
+        {
+          "name": "cliente bloqueado (CLI-10003)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('BLOCKED', () => pm.expect(pm.response.json().status).to.eql('BLOCKED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-Id",
+                "value": "{{correlationId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{clientsBaseUrl}}/clients/CLI-10003",
+              "host": [
+                "{{clientsBaseUrl}}"
+              ],
+              "path": [
+                "clients",
+                "CLI-10003"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "cliente inexistente → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "const b = pm.response.json();",
+                  "pm.test('contrato de error común', () => {",
+                  "  ['code','message','status','path','traceId','timestamp'].forEach(k => pm.expect(b, k).to.have.property(k));",
+                  "  pm.expect(b.status).to.eql(pm.response.code);",
+                  "});",
+                  "pm.test('CLIENT_NOT_FOUND', () => pm.expect(b.code).to.eql('CLIENT_NOT_FOUND'));",
+                  "pm.test('propaga X-Correlation-Id', () => pm.expect(pm.response.headers.get('X-Correlation-Id')).to.eql(pm.variables.get('correlationId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-Id",
+                "value": "{{correlationId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{clientsBaseUrl}}/clients/CLI-404404",
+              "host": [
+                "{{clientsBaseUrl}}"
+              ],
+              "path": [
+                "clients",
+                "CLI-404404"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "simulación 429 con Retry-After",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 429', () => pm.response.to.have.status(429));",
+                  "const b = pm.response.json();",
+                  "pm.test('contrato de error común', () => {",
+                  "  ['code','message','status','path','traceId','timestamp'].forEach(k => pm.expect(b, k).to.have.property(k));",
+                  "  pm.expect(b.status).to.eql(pm.response.code);",
+                  "});",
+                  "pm.test('RATE_LIMITED + Retry-After', () => { pm.expect(b.code).to.eql('RATE_LIMITED'); pm.expect(pm.response.headers.get('Retry-After')).to.match(/^\\d+$/); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-Id",
+                "value": "{{correlationId}}"
+              },
+              {
+                "key": "X-Simulate-Error",
+                "value": "429"
+              }
+            ],
+            "url": {
+              "raw": "{{clientsBaseUrl}}/clients/CLI-99821",
+              "host": [
+                "{{clientsBaseUrl}}"
+              ],
+              "path": [
+                "clients",
+                "CLI-99821"
+              ]
+            },
+            "description": "order-processor respeta Retry-After si no supera processor.retry.max-retry-after."
+          }
+        }
+      ]
+    },
+    {
+      "name": "order-processor (actuator)",
+      "item": [
+        {
+          "name": "readiness",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('UP', () => pm.expect(pm.response.json().status).to.eql('UP'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-Id",
+                "value": "{{correlationId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{processorBaseUrl}}/actuator/health/readiness",
+              "host": [
+                "{{processorBaseUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "health",
+                "readiness"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "métricas Prometheus",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const t = pm.response.text();",
+                  "pm.test('expone las métricas de negocio y del outbox', () => ['orders_processed_total','outbox_pending','outbox_oldest_pending_seconds'].forEach(m => pm.expect(t).to.include(m)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-Id",
+                "value": "{{correlationId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{processorBaseUrl}}/actuator/prometheus",
+              "host": [
+                "{{processorBaseUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "prometheus"
+              ]
+            },
+            "description": "orders_processed_total aparece tras procesar el primer pedido (ver README: publicar samples)."
+          }
+        }
+      ]
+    }
+  ]
+}
