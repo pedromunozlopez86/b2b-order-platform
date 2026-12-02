@@ -7,7 +7,7 @@ import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 
-/** El dominio no conoce Spring, Kafka, MongoDB, HTTP, Jackson ni logging (enunciado §7 y §12). */
+/** El dominio y la aplicación no conocen Spring, Kafka, MongoDB, HTTP, Jackson ni logging (enunciado §7 y §12). */
 @AnalyzeClasses(packages = "com.b2b.orders.processor", importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureTest {
 
@@ -29,4 +29,13 @@ class ArchitectureTest {
     @ArchTest
     static final ArchRule domainDoesNotDependOnOuterLayers = noClasses().that().resideInAPackage("..domain..")
             .should().dependOnClassesThat().resideInAnyPackage("..application..", "..infrastructure..");
+
+    @ArchTest
+    static final ArchRule applicationIsFrameworkFree = noClasses().that().resideInAPackage("..application..")
+            .should().dependOnClassesThat().resideInAnyPackage(FRAMEWORKS)
+            .because("el caso de uso se prueba con fakes de los puertos y se cablea con @Bean desde infrastructure");
+
+    @ArchTest
+    static final ArchRule applicationDoesNotDependOnInfrastructure = noClasses().that().resideInAPackage("..application..")
+            .should().dependOnClassesThat().resideInAnyPackage("..infrastructure..");
 }

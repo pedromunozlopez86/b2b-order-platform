@@ -1,0 +1,58 @@
+spring:
+  application:
+    name: order-processor
+  threads:
+    virtual:
+      enabled: true
+  main:
+    keep-alive: true
+
+server:
+  port: 8080
+  shutdown: graceful
+
+logging:
+  structured:
+    format:
+      console: ecs
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: order-processor
+
+processor:
+  clients:
+    base-url: ${PROCESSOR_CLIENTS_BASEURL:http://localhost:8082}
+    connect-timeout: 1s
+    read-timeout: 2s
+    max-parallelism: 1
+  products:
+    base-url: ${PROCESSOR_PRODUCTS_BASEURL:http://localhost:8081}
+    connect-timeout: 1s
+    read-timeout: 2s
+    max-parallelism: 8
+  retry:
+    max-attempts: 3
+    initial-backoff: 200ms
+    multiplier: 2.0
+    max-backoff: 2s
+    jitter: 0.2
+    max-retry-after: 2s
+  topics:
+    input: orders.created.v1
+    output: orders.processed.v1
+    dead-letter: orders.processing.dlt
+  outbox:
+    relay-interval: 5s
+    lease: 30s
+    publish-timeout: 5s
+    batch-size: 100
