@@ -1,0 +1,2 @@
+# Un producto no existe (404 definitivo) y otro falla con 503 -> REJECTED PRODUCT_NOT_FOUND (no TECHNICAL_FAILURE)
+ORD-MX-{{RUN}}-010|{"eventId":"EVT-{{RUN}}-010","eventVersion":1,"orderId":"ORD-MX-{{RUN}}-010","market":"MX","currency":"MXN","clientId":"CLI-99821","items":[{"productId":"PRD-999","quantity":1,"unitPrice":10.0},{"productId":"PRD-ERR-503","quantity":1,"unitPrice":10.0}]}

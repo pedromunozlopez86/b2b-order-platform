@@ -1,0 +1,2 @@
+# clients-api siempre 503 -> 3 intentos -> TECHNICAL_FAILURE persistido + DLT EXTERNAL_TRANSIENT (redrive posible)
+ORD-MX-{{RUN}}-008|{"eventId":"EVT-{{RUN}}-008","eventVersion":1,"orderId":"ORD-MX-{{RUN}}-008","market":"MX","currency":"MXN","clientId":"CLI-ERR-503","items":[{"productId":"PRD-001","quantity":1,"unitPrice":35.5}]}

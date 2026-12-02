@@ -1,0 +1,2 @@
+# Cliente de PE en un pedido de MX -> REJECTED CLIENT_MARKET_MISMATCH
+ORD-MX-{{RUN}}-017|{"eventId":"EVT-{{RUN}}-017","eventVersion":1,"orderId":"ORD-MX-{{RUN}}-017","market":"MX","currency":"MXN","clientId":"CLI-30001","items":[{"productId":"PRD-001","quantity":1,"unitPrice":35.5}]}

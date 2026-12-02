@@ -1,0 +1,2 @@
+# products-api no responde (timeout de lectura 2 s x 3 intentos) -> TECHNICAL_FAILURE + DLT EXTERNAL_TRANSIENT
+ORD-MX-{{RUN}}-009|{"eventId":"EVT-{{RUN}}-009","eventVersion":1,"orderId":"ORD-MX-{{RUN}}-009","market":"MX","currency":"MXN","clientId":"CLI-99821","items":[{"productId":"PRD-ERR-TIMEOUT","quantity":1,"unitPrice":10.0}]}

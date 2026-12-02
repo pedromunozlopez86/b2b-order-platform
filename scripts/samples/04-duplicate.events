@@ -1,0 +1,3 @@
+# Mismo eventId dos veces -> 1 orden, 1 evento de salida; el segundo se descarta (métrica duplicates{type=EVENT})
+ORD-MX-{{RUN}}-004|{"eventId":"EVT-{{RUN}}-004","eventVersion":1,"orderId":"ORD-MX-{{RUN}}-004","market":"MX","currency":"MXN","clientId":"CLI-10002","items":[{"productId":"PRD-002","quantity":10,"unitPrice":12.0}]}
+ORD-MX-{{RUN}}-004|{"eventId":"EVT-{{RUN}}-004","eventVersion":1,"orderId":"ORD-MX-{{RUN}}-004","market":"MX","currency":"MXN","clientId":"CLI-10002","items":[{"productId":"PRD-002","quantity":10,"unitPrice":12.0}]}

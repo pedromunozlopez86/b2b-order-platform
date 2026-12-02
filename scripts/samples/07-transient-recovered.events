@@ -1,0 +1,2 @@
+# clients-api responde 503, 503, 200 -> el retry acotado lo recupera -> APPROVED (métrica external_retries)
+ORD-MX-{{RUN}}-007|{"eventId":"EVT-{{RUN}}-007","eventVersion":1,"orderId":"ORD-MX-{{RUN}}-007","market":"MX","currency":"MXN","clientId":"CLI-FLAKY-503","items":[{"productId":"PRD-002","quantity":4,"unitPrice":12.0}]}

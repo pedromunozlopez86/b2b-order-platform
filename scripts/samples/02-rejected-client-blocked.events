@@ -1,0 +1,2 @@
+# Cliente BLOCKED -> REJECTED CLIENT_BLOCKED (no se consulta products-api)
+ORD-MX-{{RUN}}-002|{"eventId":"EVT-{{RUN}}-002","eventVersion":1,"orderId":"ORD-MX-{{RUN}}-002","market":"MX","currency":"MXN","clientId":"CLI-10003","items":[{"productId":"PRD-001","quantity":5,"unitPrice":35.5}]}

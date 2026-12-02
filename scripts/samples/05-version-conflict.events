@@ -1,0 +1,3 @@
+# Misma orderId + misma eventVersion con distinto eventId -> gana el primero; el segundo va a DLT VERSION_CONFLICT
+ORD-CO-{{RUN}}-005|{"eventId":"EVT-{{RUN}}-005A","eventVersion":1,"orderId":"ORD-CO-{{RUN}}-005","market":"CO","currency":"COP","clientId":"CLI-20001","items":[{"productId":"PRD-001","quantity":3,"unitPrice":4500}]}
+ORD-CO-{{RUN}}-005|{"eventId":"EVT-{{RUN}}-005B","eventVersion":1,"orderId":"ORD-CO-{{RUN}}-005","market":"CO","currency":"COP","clientId":"CLI-20001","items":[{"productId":"PRD-001","quantity":99,"unitPrice":4500}]}

@@ -1,0 +1,9 @@
+# Inválidos -> DLT VALIDATION_ERROR con los bytes originales; nunca se persisten
+# moneda que no corresponde al mercado
+ORD-MX-{{RUN}}-011|{"eventId":"EVT-{{RUN}}-011A","eventVersion":1,"orderId":"ORD-MX-{{RUN}}-011","market":"MX","currency":"COP","clientId":"CLI-99821","items":[{"productId":"PRD-001","quantity":1,"unitPrice":35.5}]}
+# eventVersion ausente (supuesto S1: obligatoria)
+ORD-MX-{{RUN}}-012|{"eventId":"EVT-{{RUN}}-011B","orderId":"ORD-MX-{{RUN}}-012","market":"MX","currency":"MXN","clientId":"CLI-99821","items":[{"productId":"PRD-001","quantity":1,"unitPrice":35.5}]}
+# productId repetido y quantity 0
+ORD-MX-{{RUN}}-013|{"eventId":"EVT-{{RUN}}-011C","eventVersion":1,"orderId":"ORD-MX-{{RUN}}-013","market":"MX","currency":"MXN","clientId":"CLI-99821","items":[{"productId":"PRD-001","quantity":1,"unitPrice":35.5},{"productId":"PRD-001","quantity":0,"unitPrice":35.5}]}
+# poison pill: no es JSON
+ORD-MX-{{RUN}}-014|esto no es json {

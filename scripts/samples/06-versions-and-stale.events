@@ -1,0 +1,4 @@
+# v1 -> v2 (reemplaza) -> v1 tardía con otro eventId (STALE: se ignora, la orden queda en v2)
+ORD-PE-{{RUN}}-006|{"eventId":"EVT-{{RUN}}-006A","eventVersion":1,"orderId":"ORD-PE-{{RUN}}-006","market":"PE","currency":"PEN","clientId":"CLI-30001","items":[{"productId":"PRD-001","quantity":10,"unitPrice":3.5}]}
+ORD-PE-{{RUN}}-006|{"eventId":"EVT-{{RUN}}-006B","eventVersion":2,"orderId":"ORD-PE-{{RUN}}-006","market":"PE","currency":"PEN","clientId":"CLI-30001","items":[{"productId":"PRD-001","quantity":20,"unitPrice":3.5}]}
+ORD-PE-{{RUN}}-006|{"eventId":"EVT-{{RUN}}-006C","eventVersion":1,"orderId":"ORD-PE-{{RUN}}-006","market":"PE","currency":"PEN","clientId":"CLI-30001","items":[{"productId":"PRD-001","quantity":10,"unitPrice":3.5}]}

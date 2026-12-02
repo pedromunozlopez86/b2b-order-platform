@@ -1,0 +1,2 @@
+# Ejemplo del enunciado -> APPROVED, grandTotal 2100.11 (36 unidades WHOLESALE => 1.5 % de descuento)
+ORD-MX-{{RUN}}-001|{"eventId":"EVT-{{RUN}}-001","eventVersion":1,"occurredAt":"2026-09-18T15:42:10Z","orderId":"ORD-MX-{{RUN}}-001","market":"MX","currency":"MXN","clientId":"CLI-99821","channel":"C1","items":[{"productId":"PRD-001","quantity":24,"unitPrice":35.5},{"productId":"PRD-008","quantity":12,"unitPrice":82.0}]}
