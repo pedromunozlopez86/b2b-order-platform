@@ -137,7 +137,7 @@ Todo está externalizado. Los valores por defecto sirven para ejecutar en local;
 - **Sin autenticación ni TLS** entre servicios ni hacia Kafka y Mongo: es un entorno local.
 - **Sin Schema Registry**: los contratos se validan en los tests con JSON Schema, no en el broker.
 - **Datos semilla en memoria** en las APIs; no tienen persistencia propia.
-- Un `Retry-After` mayor que `max-retry-after` no se espera: se trata como un fallo transitorio normal.
+- Un `Retry-After` mayor que `max-retry-after` no se espera: corta los reintentos de inmediato (`TECHNICAL_FAILURE` + DLT `EXTERNAL_TRANSIENT`) para no bloquear la partición.
 - Sin caché de productos ni circuit breaker (ver la evolución propuesta en `docs/implementation-notes.md`).
 
 ## Uso de IA
