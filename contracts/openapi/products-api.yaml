@@ -1,0 +1,61 @@
+openapi: 3.1.0
+info:
+  title: products-api
+  version: 1.0.0
+  description: |
+    Catálogo de productos por mercado. Owner: equipo catálogo. Consumidor: order-processor.
+    Breaking changes → /v2 en paralelo; cambios aditivos en la misma versión (tolerant reader).
+
+    **Simulación de fallos** (FAILURE_SIMULATION_ENABLED=true): header `X-Simulate-Error` o IDs reservados
+    `PRD-ERR-{400|429|500|502|503|TIMEOUT}` y `PRD-FLAKY-503` (falla 2 de cada 3 llamadas; la 3.ª responde).
+security: []
+servers: [{ url: http://localhost:8081 }]
+paths:
+  /products/{productId}:
+    get:
+      operationId: getProduct
+      summary: Obtiene un producto por mercado
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[A-Z0-9][A-Z0-9-]{1,39}$' }
+        - name: market
+          in: query
+          required: true
+          schema: { type: string, enum: [MX, CO, PE] }
+        - $ref: './common-error.yaml#/components/parameters/CorrelationId'
+        - $ref: './common-error.yaml#/components/parameters/SimulateError'
+      responses:
+        '200':
+          description: Producto disponible en el mercado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Product' }
+              example: { productId: PRD-001, name: Bebida 600 ml, sku: BEB-600-PET, status: ACTIVE, taxCategory: STANDARD }
+        '400': { $ref: './common-error.yaml#/components/responses/BadRequest' }
+        '404':
+          description: El producto no existe en el mercado indicado (definitivo).
+          content: { application/json: { schema: { $ref: './common-error.yaml#/components/schemas/Error' } } }
+        '429': { $ref: './common-error.yaml#/components/responses/TooManyRequests' }
+        '500': { $ref: './common-error.yaml#/components/responses/InternalError' }
+        '502': { $ref: './common-error.yaml#/components/responses/BadGateway' }
+        '503': { $ref: './common-error.yaml#/components/responses/ServiceUnavailable' }
+  /health:
+    get:
+      operationId: health
+      summary: Healthcheck
+      responses:
+        '200': { description: 'Servicio saludable.', content: { application/json: { schema: { type: object, properties: { status: { type: string, const: UP } } } } } }
+        '503': { description: 'En apagado controlado.' }
+components:
+  schemas:
+    Product:
+      type: object
+      required: [productId, name, sku, status, taxCategory]
+      properties:
+        productId: { type: string }
+        name: { type: string }
+        sku: { type: string }
+        status: { type: string, enum: [ACTIVE, DISCONTINUED] }
+        taxCategory: { type: string, enum: [STANDARD, REDUCED, EXEMPT] }

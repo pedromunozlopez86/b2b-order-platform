@@ -1,0 +1,17 @@
+# Java
+target/
+*.class
+.mvn/wrapper/maven-wrapper.jar
+# Node
+node_modules/
+dist/
+coverage/
+# Go
+products-api/bin/
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+# Env
+.env

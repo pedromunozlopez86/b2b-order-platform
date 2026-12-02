@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.b2b.local/events/orders.processed.v1.schema.json",
+  "title": "orders.processed.v1",
+  "description": "Resultado del procesamiento (solo APPROVED o REJECTED). Clave: orderId. Owner: equipo order-processor. Entrega at-least-once: deduplicar por eventId y descartar eventVersion menor a la ya aplicada.",
+  "type": "object",
+  "required": ["eventId", "eventVersion", "occurredAt", "sourceEventId", "orderId", "status", "market", "currency", "totals", "reason"],
+  "properties": {
+    "eventId": { "type": "string", "minLength": 1, "description": "Identificador estable del evento de salida (se reutiliza en reenvíos)." },
+    "eventVersion": { "type": "integer", "minimum": 1, "description": "Copia de la eventVersion del evento de entrada que produjo este resultado." },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "sourceEventId": { "type": "string", "minLength": 1 },
+    "orderId": { "type": "string", "minLength": 1 },
+    "status": { "type": "string", "enum": ["APPROVED", "REJECTED"] },
+    "market": { "type": "string", "enum": ["MX", "CO", "PE"] },
+    "currency": { "type": "string", "enum": ["MXN", "COP", "PEN"] },
+    "totals": {
+      "description": "Presente si status=APPROVED; null si REJECTED. Importes con 2 decimales (HALF_UP).",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["grossSubtotal", "discount", "netSubtotal", "tax", "grandTotal"],
+          "properties": {
+            "grossSubtotal": { "type": "number", "minimum": 0 },
+            "discount": { "type": "number", "minimum": 0 },
+            "netSubtotal": { "type": "number", "minimum": 0 },
+            "tax": { "type": "number", "minimum": 0 },
+            "grandTotal": { "type": "number", "minimum": 0 }
+          }
+        }
+      ]
+    },
+    "reason": {
+      "description": "null si APPROVED; razón trazable si REJECTED.",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["code", "message"],
+          "properties": {
+            "code": { "type": "string", "enum": ["CLIENT_NOT_FOUND", "CLIENT_BLOCKED", "CLIENT_MARKET_MISMATCH", "PRODUCT_NOT_FOUND", "PRODUCT_DISCONTINUED"] },
+            "message": { "type": "string" }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    { "if": { "properties": { "status": { "const": "APPROVED" } } }, "then": { "properties": { "totals": { "type": "object" }, "reason": { "type": "null" } } } },
+    { "if": { "properties": { "status": { "const": "REJECTED" } } }, "then": { "properties": { "totals": { "type": "null" }, "reason": { "type": "object" } } } }
+  ]
+}

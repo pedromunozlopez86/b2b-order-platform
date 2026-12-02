@@ -1,0 +1,51 @@
+# Contrato de error común a products-api y clients-api (referenciado por ambos OpenAPI).
+components:
+  schemas:
+    Error:
+      type: object
+      required: [code, message, status, path, traceId, timestamp]
+      properties:
+        code:
+          type: string
+          description: Código estable, legible por máquinas.
+          enum: [VALIDATION_ERROR, PRODUCT_NOT_FOUND, CLIENT_NOT_FOUND, NOT_FOUND, RATE_LIMITED, INTERNAL_ERROR, BAD_GATEWAY, SERVICE_UNAVAILABLE, GATEWAY_TIMEOUT]
+        message: { type: string, description: 'Mensaje legible por humanos; no contiene datos sensibles.' }
+        status: { type: integer, description: 'Código HTTP repetido en el cuerpo.' }
+        path: { type: string }
+        traceId: { type: string, description: 'Valor de X-Correlation-Id si se envió; en otro caso, generado.' }
+        timestamp: { type: string, format: date-time }
+      example:
+        code: PRODUCT_NOT_FOUND
+        message: product PRD-999 not found in market MX
+        status: 404
+        path: /products/PRD-999
+        traceId: 01J8ZP6M5E4RH0K7Y2N9A3TQWX
+        timestamp: "2026-09-18T15:42:10Z"
+  headers:
+    RetryAfter:
+      description: Segundos sugeridos antes de reintentar.
+      schema: { type: integer, minimum: 1 }
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      description: Identificador de correlación (order-processor envía el eventId). Se devuelve en la respuesta.
+      schema: { type: string }
+    SimulateError:
+      name: X-Simulate-Error
+      in: header
+      required: false
+      description: |
+        Solo si FAILURE_SIMULATION_ENABLED=true. Fuerza una respuesta: 400, 404, 429, 500, 502, 503 o timeout
+        (no responde hasta SIMULATED_TIMEOUT_MS, respetando la cancelación del cliente).
+      schema: { type: string, enum: ["400", "404", "429", "500", "502", "503", timeout] }
+  responses:
+    BadRequest: { description: 'Parámetros inválidos (definitivo, no reintentar).', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    TooManyRequests:
+      description: Límite temporal (reintentable, respetar Retry-After).
+      headers: { Retry-After: { $ref: '#/components/headers/RetryAfter' } }
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    InternalError: { description: 'Error transitorio (reintentable).', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    BadGateway: { description: 'Error transitorio (reintentable).', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    ServiceUnavailable: { description: 'Error transitorio (reintentable).', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }

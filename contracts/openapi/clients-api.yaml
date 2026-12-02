@@ -1,0 +1,57 @@
+openapi: 3.1.0
+info:
+  title: clients-api
+  version: 1.0.0
+  description: |
+    Maestro de clientes. Owner: equipo clientes. Consumidor: order-processor.
+    Usa el mismo contrato de error que products-api.
+
+    **Simulación de fallos** (FAILURE_SIMULATION_ENABLED=true): header `X-Simulate-Error` o IDs reservados
+    `CLI-ERR-{400|429|500|502|503|TIMEOUT}` y `CLI-FLAKY-503` (falla 2 de cada 3 llamadas; la 3.ª responde).
+security: []
+servers: [{ url: http://localhost:8082 }]
+paths:
+  /clients/{clientId}:
+    get:
+      operationId: getClient
+      summary: Obtiene un cliente por id
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[A-Z0-9][A-Z0-9-]{1,39}$' }
+        - $ref: './common-error.yaml#/components/parameters/CorrelationId'
+        - $ref: './common-error.yaml#/components/parameters/SimulateError'
+      responses:
+        '200':
+          description: Cliente encontrado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Client' }
+              example: { clientId: CLI-99821, name: Distribuidora Central, status: ACTIVE, segment: WHOLESALE, taxRegime: GENERAL, market: MX }
+        '400': { $ref: './common-error.yaml#/components/responses/BadRequest' }
+        '404':
+          description: Cliente inexistente (definitivo).
+          content: { application/json: { schema: { $ref: './common-error.yaml#/components/schemas/Error' } } }
+        '429': { $ref: './common-error.yaml#/components/responses/TooManyRequests' }
+        '500': { $ref: './common-error.yaml#/components/responses/InternalError' }
+        '502': { $ref: './common-error.yaml#/components/responses/BadGateway' }
+        '503': { $ref: './common-error.yaml#/components/responses/ServiceUnavailable' }
+  /health:
+    get:
+      operationId: health
+      summary: Healthcheck
+      responses:
+        '200': { description: 'Servicio saludable.', content: { application/json: { schema: { type: object, properties: { status: { type: string, const: UP } } } } } }
+components:
+  schemas:
+    Client:
+      type: object
+      required: [clientId, name, status, segment, taxRegime, market]
+      properties:
+        clientId: { type: string }
+        name: { type: string }
+        status: { type: string, enum: [ACTIVE, BLOCKED] }
+        segment: { type: string, enum: [WHOLESALE, RETAIL] }
+        taxRegime: { type: string, enum: [GENERAL, SIMPLIFIED, EXEMPT] }
+        market: { type: string, enum: [MX, CO, PE] }
