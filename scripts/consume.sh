@@ -9,4 +9,4 @@ FILTER="${2:-}"
 docker compose -f "$ROOT/docker-compose.yml" exec -T kafka /opt/kafka/bin/kafka-console-consumer.sh \
   --bootstrap-server kafka:29092 --topic "$TOPIC" --from-beginning --timeout-ms "${TIMEOUT_MS:-5000}" \
   --property print.key=true --property print.headers=true --property key.separator=' | ' 2>/dev/null |
-  { if [[ -n "$FILTER" ]]; then grep -- "$FILTER" || true; else cat; fi; }
+  { if [[ -n "$FILTER" ]]; then LC_ALL=C grep -a -- "$FILTER" || true; else cat; fi; }
